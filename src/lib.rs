@@ -12,16 +12,8 @@
 //!
 //!
 //! # Examples
+//! ```text
+//! cargo run -- --postfix AAA
 //! ```
-//! stellar_vanity AAA // Where AAA is the desired postfix
-//! ```
-
-extern crate base32;
-extern crate byteorder;
-extern crate bytes;
-extern crate crc16;
-extern crate ed25519_dalek;
-extern crate rand;
-extern crate rand_core;
 
 pub mod vanity_key;

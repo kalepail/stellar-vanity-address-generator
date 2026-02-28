@@ -26,18 +26,18 @@ Ah, thanks so much! I have limited computing power (if you do too... do not atte
 * varied samples per method
 * 1 - 3 prefixes
 
-**Note:** this uses `num_cpus::get()` from [num_cpus](https://docs.rs/num_cpus/1.13.0/num_cpus/) to determine the maximum number of cores availible. If that is not desired, you'll have to dig in and set this number manually... or open a pr if you know how to pass CLI args to `cargo bench` :) 
+**Note:** benchmarks use `std::thread::available_parallelism()` (minus one thread, minimum one) for worker count.
 
 ## How to use library:
-```
-use stellar_vanity::vanity_key::AddressGenerator, deserialize_public_key};;
+```rust
+use stellar_vanity::vanity_key::{deserialize_public_key, AddressGenerator};
 
 let mut generator: AddressGenerator = Default::default();
 let keypair = generator.find(|key| {
     let public = deserialize_public_key(key);
     // any conditions go here
     public.as_str().ends_with("RUST") // e.g. find address with the "RUST" suffix
-});
+}).unwrap();
 ```
 
 This will continuously loop until a key with the desired properties is found. Once the vanity address is found, a keypair will be returned, which may be deserialized with `deserialize_public_key` and `deserialize_private_key` respectively. Note, this is a synchronous function.
@@ -62,3 +62,8 @@ The following looks for an address ending in joe with a number before it, using 
 cargo run -- -c=8 --postfix='[0-9]joe'
 ```
 
+## Throughput Notes
+
+- `-c=0` (default) uses all available CPU threads.
+- Literal prefix/postfix searches use a byte-level fast path that avoids per-attempt `String` allocation.
+- Regex patterns still work, but they are slower than literal matching.
